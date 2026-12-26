@@ -419,8 +419,9 @@ Respond ONLY with a JSON object matching this schema:
                  continue;
                }
                const work = await fetchWork(n.id);
-               if (work && work.abstract_inverted_index) {
-                 abstracts.push({ title: n.title, content: Object.keys(work.abstract_inverted_index).join(' ') }); 
+               const abstract = decodeAbstract(work?.abstract_inverted_index);
+               if (abstract) {
+                 abstracts.push({ title: n.title, content: abstract });
                }
              }
              if (abstracts.length > 0) {
