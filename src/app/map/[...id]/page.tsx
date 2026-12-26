@@ -307,11 +307,10 @@ function assignPositions(nodes: any[], centerId: string, W: number, H: number): 
 }
 
 const MODEL_CONFIG: Record<string, { provider: 'groq' | 'fireworks', id: string }> = {
-  'Llama 3.1 70B (Groq, default)': { provider: 'groq', id: 'llama-3.1-70b-versatile' },
-  'Llama 3.1 8B (Groq, fast)':     { provider: 'groq', id: 'llama-3.1-8b-instant' },
-  'Mixtral 8x7b (Groq)':           { provider: 'groq', id: 'mixtral-8x7b-32768' },
-  'Llama 3.1 70B (Fireworks)':     { provider: 'fireworks', id: 'accounts/fireworks/models/llama-v3p1-70b-instruct' },
+  'GPT-OSS 120B (Groq, default)': { provider: 'groq', id: 'openai/gpt-oss-120b' },
+  'GPT-OSS 20B (Groq, fast)':     { provider: 'groq', id: 'openai/gpt-oss-20b' },
 };
+const DEFAULT_MODEL = 'GPT-OSS 120B (Groq, default)';
 
 export default function MapPage() {
   const params = useParams();
@@ -356,7 +355,8 @@ export default function MapPage() {
   const [isAIFocused,    setIsAIFocused]    = useState(false);
   const [isProcessingAI, setIsProcessingAI] = useState(false);
   const [aiStatus,       setAiStatus]       = useState("");
-  const [selectedModel, setSelectedModel] = useState("Llama 3.1 70B (Groq, default)");
+  const [aiError,        setAiError]        = useState("");
+  const [selectedModel, setSelectedModel] = useState(DEFAULT_MODEL);
   const [isContextAdded, setIsContextAdded] = useState(false);
   const [showModelDropdown, setShowModelDropdown] = useState(false);
   const [chatMessages, setChatMessages] = useState<{role: "user" | "ai", text: string}[]>([
@@ -447,10 +447,11 @@ export default function MapPage() {
     setChatMessages(prev => [...prev, { role: "user", text: userMsg }]);
     setIsProcessingAI(true);
     setAiStatus('Initializing...');
+    setAiError('');
     const oldNodeIds = new Set(stateRef.current.nodes.map(n => n.id));
     
     try {
-      const config = MODEL_CONFIG[selectedModel] || MODEL_CONFIG['Llama 3.1 70B (Groq, default)'];
+      const config = MODEL_CONFIG[selectedModel] || MODEL_CONFIG[DEFAULT_MODEL];
       
       const chatHistory = chatMessages.slice(-4).map(msg => ({
         role: msg.role === 'ai' ? 'assistant' : 'user',
@@ -482,6 +483,7 @@ export default function MapPage() {
       let done = false;
       let buffer = '';
       let currentEvent = '';
+      let streamError = '';
       while (!done) {
         const { value, done: streamDone } = await reader.read();
         done = streamDone;
@@ -516,7 +518,7 @@ export default function MapPage() {
 
                   setAiStatus('Done!');
                 } else if (currentEvent === 'error') {
-                  throw new Error(data.message);
+                  streamError = data.message || 'Something went wrong.';
                 }
               } catch(e) {
                 // Ignore parse errors for incomplete chunks
@@ -525,9 +527,10 @@ export default function MapPage() {
           }
         }
       }
+      if (streamError) throw new Error(streamError);
     } catch (err: any) {
       console.error(err);
-      setAiStatus(`Error: ${err.message}`);
+      setAiError(err.message || 'Something went wrong.');
     } finally {
       setTimeout(() => {
         setIsProcessingAI(false);
@@ -1786,6 +1789,15 @@ export default function MapPage() {
         <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-50 w-[640px] flex flex-col gap-2"
              onClick={(e) => e.stopPropagation()}>
              
+          {aiError && (
+            <div role="alert" className="flex items-start justify-between gap-3 rounded-xl border border-red-500/40 bg-[#1c1c1c]/95 px-4 py-3 text-[13px] text-red-300">
+              <span className="min-w-0 break-words">{aiError}</span>
+              <button type="button" aria-label="Dismiss error" onClick={() => setAiError("")} className="shrink-0 hover:text-white">
+                <X size={14} />
+              </button>
+            </div>
+          )}
+
           {/* Prompt Bar */}
           <div className={`flex flex-col bg-[#1c1c1c]/95 backdrop-blur-2xl rounded-[28px] border transition-all duration-300 p-2.5 gap-2 ${
             isProcessingAI || isAIFocused 
