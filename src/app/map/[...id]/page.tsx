@@ -415,7 +415,7 @@ export default function MapPage() {
     let currentEdges = [...stateRef.current.edges];
     
     // The agent sends text as `content`; the canvas shows and edits `note`.
-    const withNote = (n: any) => n.content
+    const withNote = <T extends { content?: unknown }>(n: T) => n.content
       ? { ...n, note: typeof n.content === 'string' ? n.content : JSON.stringify(n.content, null, 2) }
       : n;
 
