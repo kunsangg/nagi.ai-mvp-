@@ -415,7 +415,7 @@ Respond ONLY with a JSON object matching this schema:
              const abstracts = [];
              for (const n of targetNodes) {
                if (n.type === 'note' || n.type === 'hypothesis' || n.type === 'task' || n.type === 'question') {
-                 abstracts.push({ title: n.title, content: n.content || '' });
+                 abstracts.push({ title: n.title, content: n.note || n.content || '' });
                  continue;
                }
                const work = await fetchWork(n.id);
