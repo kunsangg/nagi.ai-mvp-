@@ -1,4 +1,4 @@
-import { AIProvider, AIRequest, AIResponse } from "./types";
+import type { AIProvider, AIRequest, AIResponse } from "./types";
 
 interface ProviderConfig {
   baseUrl: string;
@@ -6,11 +6,23 @@ interface ProviderConfig {
   defaultModel: string;
 }
 
+export class AIProviderError extends Error {
+  public status: number;
+  public code?: string;
+  constructor(message: string, status: number, code?: string) {
+    super(message);
+    this.name = "AIProviderError";
+    this.status = status;
+    this.code = code;
+  }
+}
+
 export const PROVIDER_CONFIG: Record<AIProvider, ProviderConfig> = {
   groq: {
     baseUrl: "https://api.groq.com/openai/v1/chat/completions",
     envKey: "GROQ_API_KEY",
-    defaultModel: "llama-3.1-70b-versatile",
+    // Groq retires models often: https://console.groq.com/docs/deprecations
+    defaultModel: "openai/gpt-oss-120b",
   },
   fireworks: {
     baseUrl: "https://api.fireworks.ai/inference/v1/chat/completions",
@@ -20,6 +32,21 @@ export const PROVIDER_CONFIG: Record<AIProvider, ProviderConfig> = {
 };
 
 export async function callAI(
+  provider: AIProvider,
+  request: AIRequest
+): Promise<AIResponse> {
+  try {
+    return await requestCompletion(provider, request);
+  } catch (error) {
+    // Groq rejects malformed JSON with a 400, so callers never see output to repair. Try once more.
+    if (error instanceof AIProviderError && error.code === "json_validate_failed") {
+      return requestCompletion(provider, request);
+    }
+    throw error;
+  }
+}
+
+async function requestCompletion(
   provider: AIProvider,
   request: AIRequest
 ): Promise<AIResponse> {
@@ -43,6 +70,11 @@ export async function callAI(
     body.max_tokens = request.maxTokens;
   }
 
+  // GPT-OSS reasons before answering, and that counts towards max_tokens.
+  if (modelToUse.startsWith("openai/gpt-oss")) {
+    body.reasoning_effort = "low";
+  }
+
   if (request.jsonMode) {
     body.response_format = { type: "json_object" };
   }
@@ -57,9 +89,15 @@ export async function callAI(
   });
 
   if (!response.ok) {
+    if (response.status === 429) {
+      throw new AIProviderError("The AI is busy right now. Please wait a minute and try again.", 429);
+    }
+
+    let errorCode: string | undefined;
     let errorMessage = `HTTP Error ${response.status}: ${response.statusText}`;
     try {
-      const errorData = (await response.json()) as { error?: { message?: string } };
+      const errorData = (await response.json()) as { error?: { message?: string; code?: string } };
+      errorCode = errorData.error?.code;
       if (errorData.error?.message) {
         errorMessage = errorData.error.message;
       }
@@ -74,7 +112,7 @@ export async function callAI(
           // Ignore
       }
     }
-    throw new Error(errorMessage);
+    throw new AIProviderError(errorMessage, response.status, errorCode);
   }
 
   const data = (await response.json()) as {

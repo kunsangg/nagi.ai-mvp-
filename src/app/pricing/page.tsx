@@ -80,7 +80,7 @@ const plans = [
     limits: {
       searches: "Unlimited",
       maps: "Unlimited shared",
-      ai: "Groq (Llama) & Fireworks (Gemma)",
+      ai: "Groq (GPT-OSS) & Fireworks (Gemma)",
     },
   },
   {
@@ -122,7 +122,7 @@ const faqs = [
   },
   {
     q: "What AI models power Nagi?",
-    a: "Nagi uses fast open-weight models (Llama via Groq, Gemma via Fireworks AI on AMD infrastructure) for real-time analysis.",
+    a: "Nagi uses fast open-weight models (GPT-OSS via Groq, Gemma via Fireworks AI on AMD infrastructure) for real-time analysis.",
   },
   {
     q: "Does Nagi access full-text papers?",

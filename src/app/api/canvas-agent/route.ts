@@ -426,7 +426,7 @@ Respond ONLY with a JSON object matching this schema:
              }
              if (abstracts.length > 0) {
                const analysisPrompt = `You are a research assistant. Synthesize the following papers based on this task: "${action.analysisTask}". Return ONLY a JSON object: { "title": "Node title", "content": "Analysis content" }. Papers: ${JSON.stringify(abstracts)}`;
-               const analysisRes = await callAI(provider as AIProvider, { messages: [{ role: "system", content: analysisPrompt }], model, jsonMode: true, maxTokens: 500 });
+               const analysisRes = await callAI(provider as AIProvider, { messages: [{ role: "system", content: analysisPrompt }], model, jsonMode: true, maxTokens: 1500 });
                try {
                  const parsed = JSON.parse(analysisRes.content.replace(/```json/gi, '').replace(/```/g, '').trim());
                  let cx = 500, cy = 500;
