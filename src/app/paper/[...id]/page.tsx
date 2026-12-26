@@ -334,7 +334,7 @@ export default function PaperPage() {
               <p className="text-[15px] leading-[1.8]" style={{ color: "#94a3b8" }}>{summary}</p>
             ) : (
               <p className="text-[14px]" style={{ color: "#334155" }}>
-                AI Summarization is currently disabled. Please add a <code className="px-1 py-0.5 rounded text-[#3bc9db]" style={{ background: "#0a0a0a" }}>GROQ_API_KEY</code> to your environment variables to enable this feature.
+                No AI summary is available for this paper right now. Please try again later.
               </p>
             )}
           </div>
