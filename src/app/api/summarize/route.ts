@@ -13,7 +13,7 @@ export async function POST(req: Request) {
 Title: ${title}
 Abstract: ${abstract}`;
 
-  const maxTokens = 600;
+  const maxTokens = 1200;
 
   const initialMessages = [
     {
