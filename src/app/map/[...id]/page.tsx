@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Sidebar from "@/components/layout/Sidebar";
 import NextLink from "next/link";
+import { escapeHtml, noteToHtml } from "@/lib/utils/html";
 import * as d3 from "d3";
 import {
   ArrowLeft, Plus, Trash2, Link2, MousePointer,
@@ -413,15 +414,20 @@ export default function MapPage() {
     let currentNodes = [...stateRef.current.nodes];
     let currentEdges = [...stateRef.current.edges];
     
+    // The agent sends text as `content`; the canvas shows and edits `note`.
+    const withNote = <T extends { content?: unknown }>(n: T) => n.content
+      ? { ...n, note: typeof n.content === 'string' ? n.content : JSON.stringify(n.content, null, 2) }
+      : n;
+
     operations.forEach(op => {
       if (op.type === "add_nodes") {
-        currentNodes = [...currentNodes, ...op.nodes];
+        currentNodes = [...currentNodes, ...op.nodes.map(withNote)];
       } else if (op.type === "add_edges") {
         currentEdges = [...currentEdges, ...op.edges];
       } else if (op.type === "update_nodes") {
         currentNodes = currentNodes.map(n => {
           const update = op.updates.find((u: any) => u.id === n.id);
-          return update ? { ...n, ...update.changes } : n;
+          return update ? { ...n, ...withNote(update.changes) } : n;
         });
       } else if (op.type === "remove_nodes") {
         const idsToRemove = new Set(op.nodeIds || []);
@@ -1065,7 +1071,8 @@ export default function MapPage() {
       .attr("width", (d: MapNode) => getNodeW(d))
       .attr("height", (d: MapNode) => getNodeH(d))
       .html((d: MapNode) => {
-        const cColor = d.customColor || "#475569";
+        const cColor = escapeHtml(d.customColor || "#475569");
+        const details = d.metadata?.abstract || d.properties?.content || d.note;
         return `
         <div xmlns="http://www.w3.org/1999/xhtml" style="width:100%; height:100%; padding:20px 24px; box-sizing:border-box; display:flex; flex-direction:column; gap:16px; font-family:-apple-system,BlinkMacSystemFont,'Inter',sans-serif;">
           
@@ -1081,7 +1088,7 @@ export default function MapPage() {
             <!-- Title & Subtitle -->
             <div style="display:flex; flex-direction:column; gap:4px; overflow:hidden;">
               <span style="font-size:16px; font-weight:600; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-                ${d.title || "Untitled Node"}
+                ${escapeHtml(d.title || "Untitled Node")}
               </span>
               <span style="font-size:12px; font-weight:500; color:#8e8e93; line-height:1.4; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
                 ${d.type === "citing" ? "Cites this paper" : d.type === "reference" ? "Referenced by this paper" : d.type === "center" ? "Focus Paper" : d.type.charAt(0).toUpperCase() + d.type.slice(1) + " Node"}
@@ -1099,17 +1106,15 @@ export default function MapPage() {
               <div style="display:flex; flex-direction:column; gap:4px;">
                 <span style="font-size:10px; font-weight:700; color:#8e8e93; text-transform:uppercase; letter-spacing:0.5px;">Authors / Year</span>
                 <span style="font-size:13px; font-weight:500; color:#d1d1d6; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-                  ${[d.author ? d.author.split(",")[0].trim() : "", d.year ? String(d.year) : ""].filter(Boolean).join(" · ")}
+                  ${escapeHtml([d.author ? d.author.split(",")[0].trim() : "", d.year ? String(d.year) : ""].filter(Boolean).join(" · "))}
                 </span>
               </div>
             ` : ""}
             
-            ${d.metadata?.abstract || d.properties?.content || d.note ? `
+            ${details ? `
               <div style="display:flex; flex-direction:column; gap:4px; flex:1;">
                 <span style="font-size:10px; font-weight:700; color:#8e8e93; text-transform:uppercase; letter-spacing:0.5px;">Details</span>
-                <span style="font-size:13px; font-weight:400; color:#a1a1aa; line-height:1.6;">
-                  ${d.metadata?.abstract || d.properties?.content || d.note}
-                </span>
+                <span style="font-size:13px; font-weight:400; color:#a1a1aa; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere;">${noteToHtml(details)}</span>
               </div>
             ` : ""}
           </div>
