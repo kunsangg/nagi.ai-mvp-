@@ -141,3 +141,32 @@ export function cleanupLayout(nodes: any[]) {
   
   return nodes;
 }
+
+type Box = { x: number; y: number; w: number; h: number };
+
+/**
+ * Finds the closest spot to `box` where it touches none of `obstacles`.
+ * Every box is described by its centre and size. The spot is returned as a centre.
+ */
+export function findClearSpot(box: Box, obstacles: Box[], gap: number = 40): { x: number; y: number } {
+  const isClear = (x: number, y: number) => obstacles.every(o =>
+    Math.abs(o.x - x) >= (o.w + box.w) / 2 + gap || Math.abs(o.y - y) >= (o.h + box.h) / 2 + gap
+  );
+
+  if (isClear(box.x, box.y)) return { x: box.x, y: box.y };
+
+  const STEP = 40;
+  const DIRECTIONS = 24;
+  for (let radius = STEP; radius <= 6000; radius += STEP) {
+    for (let i = 0; i < DIRECTIONS; i++) {
+      const angle = (i / DIRECTIONS) * Math.PI * 2;
+      const x = Math.round(box.x + Math.cos(angle) * radius);
+      const y = Math.round(box.y + Math.sin(angle) * radius);
+      if (isClear(x, y)) return { x, y };
+    }
+  }
+
+  // Very crowded canvas: go to the right of everything.
+  const right = Math.max(...obstacles.map(o => o.x + o.w / 2));
+  return { x: Math.ceil(right + gap + box.w / 2), y: box.y };
+}
