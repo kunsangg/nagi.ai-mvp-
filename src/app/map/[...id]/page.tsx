@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import Sidebar from "@/components/layout/Sidebar";
 import NextLink from "next/link";
 import { escapeHtml, noteToHtml } from "@/lib/utils/html";
+import { findClearSpot } from "@/lib/utils/layout";
 import * as d3 from "d3";
 import {
   ArrowLeft, Plus, Trash2, Link2, MousePointer,
@@ -443,8 +444,48 @@ export default function MapPage() {
         currentEdges = currentEdges.filter(e => !idsToRemove.has(e.id));
       }
     });
-    
+
+    // The agent does not know how big cards are drawn, so move new ones off anything they would cover.
+    // Frames are backgrounds that hold other cards, so they do not count.
+    const existingIds = new Set(stateRef.current.nodes.map(n => n.id));
+    const toBox = (n: MapNode) => ({ x: n.x, y: n.y, w: getNodeW(n), h: getNodeH(n) });
+    const obstacles = currentNodes.filter(n => existingIds.has(n.id) && n.type !== "frame").map(toBox);
+    currentNodes = currentNodes.map(n => {
+      if (existingIds.has(n.id) || n.type === "frame") return n;
+      const placed = { ...n, ...findClearSpot(toBox(n), obstacles) };
+      obstacles.push(toBox(placed));
+      return placed;
+    });
+
     pushHistory(currentNodes, currentEdges);
+
+    // New cards can land outside the view, so show them along with the cards they connect to.
+    const newIds = new Set(currentNodes.filter(n => !existingIds.has(n.id)).map(n => n.id));
+    if (newIds.size === 0) return;
+    const shownIds = new Set(newIds);
+    currentEdges.forEach(e => {
+      const sId = typeof e.source === "string" ? e.source : e.source.id;
+      const tId = typeof e.target === "string" ? e.target : e.target.id;
+      if (newIds.has(sId) || newIds.has(tId)) { shownIds.add(sId); shownIds.add(tId); }
+    });
+    zoomToNodes(currentNodes.filter(n => shownIds.has(n.id)));
+  };
+
+  const zoomToNodes = (targets: MapNode[]) => {
+    if (!svgRef.current || !zoomRef.current || !containerRef.current || targets.length === 0) return;
+    const minX = Math.min(...targets.map(n => n.x - getNodeW(n) / 2));
+    const maxX = Math.max(...targets.map(n => n.x + getNodeW(n) / 2));
+    const minY = Math.min(...targets.map(n => n.y - getNodeH(n) / 2));
+    const maxY = Math.max(...targets.map(n => n.y + getNodeH(n) / 2));
+    // Keep clear of the title, toolbar and prompt box that float over the canvas.
+    const pad = { left: 110, right: 40, top: 100, bottom: 170 };
+    const freeW = Math.max(200, containerRef.current.clientWidth - pad.left - pad.right);
+    const freeH = Math.max(200, containerRef.current.clientHeight - pad.top - pad.bottom);
+    const scale = Math.min(0.85, freeW / (maxX - minX), freeH / (maxY - minY));
+    const tx = pad.left + freeW / 2 - scale * (minX + maxX) / 2;
+    const ty = pad.top + freeH / 2 - scale * (minY + maxY) / 2;
+    d3.select(svgRef.current).transition().duration(500)
+      .call(zoomRef.current.transform, d3.zoomIdentity.translate(tx, ty).scale(scale));
   };
 
   const executeAICommand = async (userMsg: string) => {
