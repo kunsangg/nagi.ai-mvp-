@@ -1627,9 +1627,6 @@ export default function MapPage() {
                 Draft
               </span>
             </div>
-            <span className="text-[11px] text-[#94a3b8] mt-1 flex items-center gap-1.5">
-              <div className="w-1.5 h-1.5 rounded-full bg-green-500"></div> Last updated 5 May, 2026
-            </span>
           </div>
         </div>
 
