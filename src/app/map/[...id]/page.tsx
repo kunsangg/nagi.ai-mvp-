@@ -1627,13 +1627,13 @@ export default function MapPage() {
           
           if (item.isLink) {
             return (
-              <NextLink key={i} href={item.href!} className={btnClass} title={item.tip}>
+              <NextLink key={i} href={item.href!} className={btnClass} title={item.tip} aria-label={item.tip}>
                 {item.icon}
               </NextLink>
             );
           }
           return (
-            <button key={i} title={item.tip} className={btnClass}
+            <button key={i} type="button" title={item.tip} aria-label={item.tip} aria-pressed={item.tool ? Boolean(isActive) : undefined} className={btnClass}
               onClick={() => {
                 if (item.onClick) item.onClick();
                 else if (item.tool && item.tool !== "ai") setActiveTool(item.tool as any);
@@ -1653,7 +1653,7 @@ export default function MapPage() {
                background: "rgba(10, 10, 10, 0.7)",
                border: "1px solid rgba(255, 255, 255, 0.08)"
              }}>
-          <button onClick={() => router.back()} className="text-white/40 hover:text-white transition-colors mr-1">
+          <button type="button" aria-label="Go back" onClick={() => router.back()} className="text-white/40 hover:text-white transition-colors mr-1">
             <ArrowLeft size={16} />
           </button>
           
@@ -1820,7 +1820,7 @@ export default function MapPage() {
           { fn: () => doZoom("in"),  icon: <ZoomIn     size={14} />, tip: "Zoom in"  },
           { fn: () => doZoom("fit"), icon: <Maximize2  size={14} />, tip: "Reset"    },
         ]).map((z, i) => (
-          <button key={i} title={z.tip} onClick={z.fn}
+          <button key={i} type="button" title={z.tip} aria-label={z.tip} onClick={z.fn}
             className="w-8 h-8 flex items-center justify-center rounded-full transition-all hover:bg-[rgba(255,255,255,0.1)] active:scale-95 text-[#a1a1aa] hover:text-white">
             {z.icon}
           </button>
@@ -1849,7 +1849,7 @@ export default function MapPage() {
           }`}>
             {/* Top Row: Input */}
             <div className="flex items-center gap-3 px-3 pt-2">
-              <button className="text-[#888] hover:text-[#ccc] transition-colors shrink-0">
+              <button type="button" aria-label="Attach a file" className="text-[#888] hover:text-[#ccc] transition-colors shrink-0">
                 <Paperclip size={18} />
               </button>
               <form onSubmit={handleAIChatSubmit} className="flex-1 flex">
@@ -1897,7 +1897,9 @@ export default function MapPage() {
               </div>
 
               <div className="flex items-center gap-3 pr-1">
-                <button 
+                <button
+                  type="button"
+                  aria-label="Send AI command"
                   onClick={(e) => handleAIChatSubmit(e as any)}
                   disabled={isProcessingAI || !aiCommand.trim()}
                   className="w-8 h-8 rounded-full bg-[#1877F2] hover:bg-[#1864ff] flex items-center justify-center text-white transition-colors disabled:opacity-50 shadow-md"
@@ -1911,7 +1913,10 @@ export default function MapPage() {
       )}
       {/* ── Floating Right Sidebar Toggle (When Closed) ── */}
       {!isRightSidebarOpen && (
-        <button 
+        <button
+          type="button"
+          aria-label="Open inspector panel"
+          aria-expanded={isRightSidebarOpen}
           onClick={() => setIsRightSidebarOpen(true)}
           className="absolute top-20 right-0 w-8 h-10 bg-[#161616] border-y border-l border-[#2a2a2a] rounded-l-[8px] flex items-center justify-center text-[#8a8a8a] hover:text-[#eaeaea] hover:bg-[#222] transition-colors shadow-2xl z-40"
         >
@@ -1942,7 +1947,7 @@ export default function MapPage() {
               {!selectedNode && !selectedEdge ? (
                 <div className="flex-1 flex flex-col relative min-h-[240px]">
                   <div className="absolute top-3 right-4">
-                    <button onClick={() => setIsRightSidebarOpen(false)} className="text-[#8a8a8a] hover:text-[#eaeaea] transition-colors"><PanelRightClose size={14}/></button>
+                    <button type="button" aria-label="Close inspector panel" onClick={() => setIsRightSidebarOpen(false)} className="text-[#8a8a8a] hover:text-[#eaeaea] transition-colors"><PanelRightClose size={14} aria-hidden="true" /></button>
                   </div>
                   <div className="flex-1 flex flex-col items-center justify-center text-[#64748B] text-[12px] gap-4" style={{ }}>
                     <div className="w-16 h-16 rounded-2xl flex items-center justify-center border border-dashed border-[#1f1f1f] bg-[rgba(255,255,255,0.02)]">
@@ -1966,22 +1971,22 @@ export default function MapPage() {
                         <div className="flex flex-col gap-3">
                           <span className="text-[11px] font-semibold text-[#94A3B8] uppercase tracking-wider" style={{ }}>Alignment</span>
                           <div className="grid grid-cols-6 gap-1 bg-[rgba(255,255,255,0.02)] p-1 rounded-[8px] border border-[#1f1f1f]">
-                            <button onClick={() => handleAlign('left')} title="Align Left" className="p-1.5 flex items-center justify-center rounded-[6px] text-[#94A3B8] hover:text-[#3BC9DB] hover:bg-[rgba(59,201,219,0.1)] transition-colors">
+                            <button onClick={() => handleAlign('left')} title="Align Left" aria-label="Align Left" className="p-1.5 flex items-center justify-center rounded-[6px] text-[#94A3B8] hover:text-[#3BC9DB] hover:bg-[rgba(59,201,219,0.1)] transition-colors">
                               <AlignStartVertical size={16} />
                             </button>
-                            <button onClick={() => handleAlign('centerHorizontal')} title="Align Center (Horizontal)" className="p-1.5 flex items-center justify-center rounded-[6px] text-[#94A3B8] hover:text-[#3BC9DB] hover:bg-[rgba(59,201,219,0.1)] transition-colors">
+                            <button onClick={() => handleAlign('centerHorizontal')} title="Align Center (Horizontal)" aria-label="Align Center (Horizontal)" className="p-1.5 flex items-center justify-center rounded-[6px] text-[#94A3B8] hover:text-[#3BC9DB] hover:bg-[rgba(59,201,219,0.1)] transition-colors">
                               <AlignCenterHorizontal size={16} />
                             </button>
-                            <button onClick={() => handleAlign('right')} title="Align Right" className="p-1.5 flex items-center justify-center rounded-[6px] text-[#94A3B8] hover:text-[#3BC9DB] hover:bg-[rgba(59,201,219,0.1)] transition-colors">
+                            <button onClick={() => handleAlign('right')} title="Align Right" aria-label="Align Right" className="p-1.5 flex items-center justify-center rounded-[6px] text-[#94A3B8] hover:text-[#3BC9DB] hover:bg-[rgba(59,201,219,0.1)] transition-colors">
                               <AlignEndVertical size={16} />
                             </button>
-                            <button onClick={() => handleAlign('top')} title="Align Top" className="p-1.5 flex items-center justify-center rounded-[6px] text-[#94A3B8] hover:text-[#3BC9DB] hover:bg-[rgba(59,201,219,0.1)] transition-colors">
+                            <button onClick={() => handleAlign('top')} title="Align Top" aria-label="Align Top" className="p-1.5 flex items-center justify-center rounded-[6px] text-[#94A3B8] hover:text-[#3BC9DB] hover:bg-[rgba(59,201,219,0.1)] transition-colors">
                               <AlignStartHorizontal size={16} />
                             </button>
-                            <button onClick={() => handleAlign('centerVertical')} title="Align Center (Vertical)" className="p-1.5 flex items-center justify-center rounded-[6px] text-[#94A3B8] hover:text-[#3BC9DB] hover:bg-[rgba(59,201,219,0.1)] transition-colors">
+                            <button onClick={() => handleAlign('centerVertical')} title="Align Center (Vertical)" aria-label="Align Center (Vertical)" className="p-1.5 flex items-center justify-center rounded-[6px] text-[#94A3B8] hover:text-[#3BC9DB] hover:bg-[rgba(59,201,219,0.1)] transition-colors">
                               <AlignCenterVertical size={16} />
                             </button>
-                            <button onClick={() => handleAlign('bottom')} title="Align Bottom" className="p-1.5 flex items-center justify-center rounded-[6px] text-[#94A3B8] hover:text-[#3BC9DB] hover:bg-[rgba(59,201,219,0.1)] transition-colors">
+                            <button onClick={() => handleAlign('bottom')} title="Align Bottom" aria-label="Align Bottom" className="p-1.5 flex items-center justify-center rounded-[6px] text-[#94A3B8] hover:text-[#3BC9DB] hover:bg-[rgba(59,201,219,0.1)] transition-colors">
                               <AlignEndHorizontal size={16} />
                             </button>
                           </div>
@@ -1991,11 +1996,11 @@ export default function MapPage() {
                         <div className="flex flex-col gap-3">
                           <span className="text-[11px] font-semibold text-[#94A3B8] uppercase tracking-wider" style={{ }}>Distribution</span>
                           <div className="flex gap-2">
-                            <button onClick={() => handleAlign('distributeHorizontal')} title="Distribute Horizontally" className="flex-1 py-2 flex items-center justify-center gap-2 bg-[rgba(255,255,255,0.02)] border border-[#1f1f1f] rounded-[8px] text-[#94A3B8] hover:text-[#3BC9DB] hover:border-[#3BC9DB] transition-all">
+                            <button onClick={() => handleAlign('distributeHorizontal')} title="Distribute Horizontally" aria-label="Distribute Horizontally" className="flex-1 py-2 flex items-center justify-center gap-2 bg-[rgba(255,255,255,0.02)] border border-[#1f1f1f] rounded-[8px] text-[#94A3B8] hover:text-[#3BC9DB] hover:border-[#3BC9DB] transition-all">
                               <AlignHorizontalSpaceBetween size={16} />
                               <span className="text-[11px] font-medium">Horizontal</span>
                             </button>
-                            <button onClick={() => handleAlign('distributeVertical')} title="Distribute Vertically" className="flex-1 py-2 flex items-center justify-center gap-2 bg-[rgba(255,255,255,0.02)] border border-[#1f1f1f] rounded-[8px] text-[#94A3B8] hover:text-[#3BC9DB] hover:border-[#3BC9DB] transition-all">
+                            <button onClick={() => handleAlign('distributeVertical')} title="Distribute Vertically" aria-label="Distribute Vertically" className="flex-1 py-2 flex items-center justify-center gap-2 bg-[rgba(255,255,255,0.02)] border border-[#1f1f1f] rounded-[8px] text-[#94A3B8] hover:text-[#3BC9DB] hover:border-[#3BC9DB] transition-all">
                               <AlignVerticalSpaceBetween size={16} />
                               <span className="text-[11px] font-medium">Vertical</span>
                             </button>
@@ -2011,7 +2016,7 @@ export default function MapPage() {
                       {/* Asset / Header */}
                       <div className="flex items-center justify-between px-4 py-3 shrink-0 border-b border-[#2a2a2a]">
                         <span className="text-[13px] font-semibold text-[#eaeaea]">Asset</span>
-                        <button onClick={() => setIsRightSidebarOpen(false)} className="text-[#8a8a8a] hover:text-[#eaeaea] transition-colors"><PanelRightClose size={14}/></button>
+                        <button type="button" aria-label="Close inspector panel" onClick={() => setIsRightSidebarOpen(false)} className="text-[#8a8a8a] hover:text-[#eaeaea] transition-colors"><PanelRightClose size={14} aria-hidden="true" /></button>
                       </div>
 
                       <div className="flex flex-col mt-2">
@@ -2191,7 +2196,7 @@ export default function MapPage() {
                              <div className="px-4 pb-4 pt-1 flex flex-col">
                                <div className="flex flex-wrap gap-1.5">
                                  {["", "#ef4444", "#f59e0b", "#10b981", "#3bc9db", "#6366f1", "#a855f7", "#ec4899", "#ffffff", "#444444"].map((c) => (
-                                   <button key={c || "default"} onClick={() => updateSelectedNode({ customColor: c || undefined })}
+                                   <button key={c || "default"} type="button" aria-label={c ? `Node colour ${c}` : "Default node colour"} aria-pressed={selectedNode.customColor === c || (!selectedNode.customColor && !c)} onClick={() => updateSelectedNode({ customColor: c || undefined })}
                                      className="w-5 h-5 rounded-full border border-[#333] flex items-center justify-center transition-transform hover:scale-110 shadow-sm"
                                      style={{
                                        background: c || "#222",
@@ -2209,7 +2214,7 @@ export default function MapPage() {
                                    { shape: "pill", icon: <div className="w-3.5 h-2 rounded-full border-2 border-current" /> },
                                    { shape: "rect", icon: <div className="w-3 h-2 border-2 border-current" /> },
                                  ].map((s) => (
-                                   <button key={s.shape} onClick={() => updateNodeShape(s.shape as NodeShape)}
+                                   <button key={s.shape} type="button" aria-label={`Node shape: ${s.shape}`} aria-pressed={selectedNode.shape === s.shape} onClick={() => updateNodeShape(s.shape as NodeShape)}
                                      className="w-6 h-6 rounded flex items-center justify-center transition-transform hover:scale-110 shadow-sm border"
                                      style={{
                                        borderColor: selectedNode.shape === s.shape ? "#eaeaea" : "#333",
@@ -2315,7 +2320,7 @@ export default function MapPage() {
             <div className="flex items-center justify-between px-5 py-3.5"
               style={{ borderBottom: "1px solid #1f1f1f" }}>
               <span className="text-[13px] font-semibold" style={{ color: "#e2e8f0" }}>Add Paper to Map</span>
-              <button onClick={() => { setShowAdd(false); setAddQuery(""); setAddResults([]); }} style={{ color: "#334155" }}>
+              <button type="button" aria-label="Close add paper dialog" onClick={() => { setShowAdd(false); setAddQuery(""); setAddResults([]); }} style={{ color: "#334155" }}>
                 <X size={14} />
               </button>
             </div>
@@ -2366,7 +2371,7 @@ export default function MapPage() {
             <div className="flex items-center justify-between px-5 py-3.5"
               style={{ borderBottom: "1px solid #1f1f1f" }}>
               <span className="text-[13px] font-semibold" style={{ color: "#e2e8f0" }}>Edge Label / Snippet</span>
-              <button onClick={() => setShowEdgeLabel(false)} style={{ color: "#334155" }}><X size={14} /></button>
+              <button type="button" aria-label="Close edge label dialog" onClick={() => setShowEdgeLabel(false)} style={{ color: "#334155" }}><X size={14} aria-hidden="true" /></button>
             </div>
             <div className="px-5 py-4">
               <div className="flex flex-wrap gap-2 mb-4">
@@ -2429,7 +2434,7 @@ export default function MapPage() {
             <div className="flex items-center justify-between px-5 py-3.5"
               style={{ borderBottom: "1px solid #1f1f1f" }}>
               <span className="text-[13px] font-semibold" style={{ color: "#e2e8f0" }}>{pendingCreation?.type === 'note' ? 'Create Note' : 'Edit Note'}</span>
-              <button onClick={() => { setShowNoteModal(false); setPendingCreation(null); }} style={{ color: "#334155" }}><X size={14} /></button>
+              <button type="button" aria-label="Close note dialog" onClick={() => { setShowNoteModal(false); setPendingCreation(null); }} style={{ color: "#334155" }}><X size={14} aria-hidden="true" /></button>
             </div>
             <div className="px-5 py-4 flex flex-col gap-3">
               <input value={noteTitleInput} onChange={e => setNoteTitleInput(e.target.value)}
@@ -2489,7 +2494,7 @@ export default function MapPage() {
             <div className="flex items-center justify-between px-5 py-3.5"
               style={{ borderBottom: "1px solid #1f1f1f" }}>
               <span className="text-[13px] font-semibold" style={{ color: "#e2e8f0" }}>Link Source</span>
-              <button onClick={() => setShowUrlModal(false)} style={{ color: "#334155" }}><X size={14} /></button>
+              <button type="button" aria-label="Close URL dialog" onClick={() => setShowUrlModal(false)} style={{ color: "#334155" }}><X size={14} aria-hidden="true" /></button>
             </div>
             <div className="px-5 py-4">
               <input type="url" value={urlInput} onChange={e => setUrlInput(e.target.value)}
@@ -2530,7 +2535,7 @@ export default function MapPage() {
             <div className="flex items-center justify-between px-5 py-3.5"
               style={{ borderBottom: "1px solid #1f1f1f" }}>
               <span className="text-[13px] font-semibold" style={{ color: "#e2e8f0" }}>Add Image</span>
-              <button onClick={() => { setShowImageModal(false); setPendingCreation(null); }} style={{ color: "#334155" }}><X size={14} /></button>
+              <button type="button" aria-label="Close image dialog" onClick={() => { setShowImageModal(false); setPendingCreation(null); }} style={{ color: "#334155" }}><X size={14} aria-hidden="true" /></button>
             </div>
             <div className="px-5 py-4">
               <input type="url" value={imageUrlInput} onChange={e => setImageUrlInput(e.target.value)}
