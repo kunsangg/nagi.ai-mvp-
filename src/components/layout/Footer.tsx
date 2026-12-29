@@ -16,7 +16,7 @@ export function Footer() {
               <span className="text-[#3bc9db]">research workflow.</span>
             </h2>
             <p className="text-[#8b949e] text-lg">
-              Join thousands of researchers using Nagi to synthesize literature and uncover gaps in seconds.
+              Find papers, see how they connect and draft a review. Free and open source.
             </p>
           </div>
           <div className="mt-8 md:mt-0 flex gap-4">
@@ -96,13 +96,8 @@ export function Footer() {
         {/* Bottom Bar */}
         <div className="flex flex-col md:flex-row items-center justify-between pt-8 border-t border-white/5">
           <p className="text-[#64748b] text-xs font-medium">
-            © 2026 Nagi Research AI. All rights reserved.
+            © 2026 Nagi Research AI. Open source under Apache 2.0.
           </p>
-          <div className="flex items-center gap-6 mt-4 md:mt-0">
-            <span className="text-[#64748b] text-xs font-medium flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-500"></span> Systems Operational
-            </span>
-          </div>
         </div>
       </div>
     </footer>
