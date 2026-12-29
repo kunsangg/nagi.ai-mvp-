@@ -3,7 +3,9 @@
   <h1>Nagi</h1>
   <p><strong>An open source, AI-assisted workspace for finding, mapping and synthesizing academic papers.</strong></p>
 
-  [Live app](https://nagi-ai-mvp.vercel.app) · [Website](https://nagi-functionalities-bmiz.vercel.app) · [Waitlist](https://nagiai.vercel.app) · [Contributing](CONTRIBUTING.md)
+  [Try it](https://nagi-ai-mvp.vercel.app) · [Good first issues](https://github.com/kunsangg/nagi/contribute) · [Discussions](https://github.com/kunsangg/nagi/discussions) · [Contributing](CONTRIBUTING.md)
+
+  <img src="docs/images/demo.gif" alt="Searching for papers in Nagi, opening one, and exploring related work on the map" width="800" />
 </div>
 
 Nagi puts papers on a visual canvas instead of in a chat thread. You search the
@@ -31,8 +33,8 @@ AI output against the papers themselves.
 You need Node.js 20.9 or newer.
 
 ```bash
-git clone https://github.com/kunsangg/nagi.ai-mvp-.git
-cd nagi.ai-mvp-
+git clone https://github.com/kunsangg/nagi.git
+cd nagi
 npm ci
 cp .env.example .env.local
 npm run dev
@@ -57,8 +59,10 @@ Built with Next.js, React, TypeScript, Tailwind CSS and D3.
 
 ## Contributing
 
-Start with [CONTRIBUTING.md](CONTRIBUTING.md). Please also read the [AI policy](AI_POLICY.md) and the
-[Code of Conduct](CODE_OF_CONDUCT.md). Report security problems as described in [SECURITY.md](SECURITY.md).
+New here? Pick a [good first issue](https://github.com/kunsangg/nagi/contribute), or ask in
+[Discussions](https://github.com/kunsangg/nagi/discussions). Start with [CONTRIBUTING.md](CONTRIBUTING.md),
+and please also read the [AI policy](AI_POLICY.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Report
+security problems as described in [SECURITY.md](SECURITY.md).
 
 ## License
 
