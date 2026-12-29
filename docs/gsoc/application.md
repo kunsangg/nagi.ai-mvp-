@@ -11,7 +11,7 @@ questions change slightly each year, so check them against the live form.
   OpenAlex catalog, lays out related papers on a visual canvas, and uses AI agents to compare papers,
   find gaps and draft reviews. It is built with TypeScript, Next.js, React and D3.
 - **License:** Apache-2.0
-- **Source code:** https://github.com/kunsangg/nagi.ai-mvp- (TODO: update if it moves to the Nagi-Research organization)
+- **Source code:** https://github.com/kunsangg/nagi (TODO: update if it moves to the Nagi-Research organization)
 - **Website:** TODO: confirm which site is the official one
 - **Logo:** `public/nagi-logo.png`
 - **Technologies:** TypeScript, React, Next.js, D3, large language models

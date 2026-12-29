@@ -41,6 +41,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# Local tool output
+/.codex-run/
+
 # User files
 coding_session_transcript.md
 *.mp4
