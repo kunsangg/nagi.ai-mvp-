@@ -67,7 +67,6 @@ export function Footer() {
               <li><a href="/map" className="text-[#8b949e] hover:text-white transition-colors text-sm font-medium">Infinite Canvas</a></li>
               <li><a href="/writer" className="text-[#8b949e] hover:text-white transition-colors text-sm font-medium">Writer Agent</a></li>
               <li><a href="/review" className="text-[#8b949e] hover:text-white transition-colors text-sm font-medium">Literature Review</a></li>
-              <li><a href="/pricing" className="text-[#8b949e] hover:text-white transition-colors text-sm font-medium">Pricing</a></li>
             </ul>
           </div>
 
